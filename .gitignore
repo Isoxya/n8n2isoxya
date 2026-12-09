@@ -1,0 +1,13 @@
+# Python caches
+__pycache__/
+*.py[cod]
+
+# Tool caches
+.ruff_cache/
+.pytest_cache/
+
+# Packaging and virtual environments
+build/
+dist/
+*.egg-info/
+.venv/
