@@ -34,6 +34,17 @@ class MetadataError(ValueError):
     """The input is not usable integration metadata."""
 
 
+SENSITIVE_NAME = re.compile(
+    r"api[_-]?key|token|password|passwd|secret|credential|authorization|passphrase",
+    re.IGNORECASE,
+)
+
+
+def sensitive_name(name):
+    """Whether a parameter name denotes a credential rather than user data."""
+    return bool(SENSITIVE_NAME.search(_text(name)))
+
+
 def _text(value, default=""):
     if value is None:
         return default
@@ -117,14 +128,24 @@ def normalise_param(raw, taken):
         kind = "text"
     label = _text(raw.get("displayName") or raw.get("label") or name)
     help_text = _text(raw.get("description") or raw.get("help"))
+    value = default_value(raw, kind)
+    if sensitive_name(name):
+        # Never carry a credential value into a generated extension.
+        value = {"boolean": False, "integer": 0, "number": 0.0}.get(kind, "")
+        required = True
+        if "at run time" not in help_text.lower():
+            help_text = (help_text + " " if help_text else "") + \
+                "Provide this value at run time."
+    else:
+        required = _as_bool(raw.get("required"))
     return {
         "key": key,
         "source": name,
         "label": label,
         "help": help_text,
         "type": kind,
-        "required": _as_bool(raw.get("required")),
-        "default": default_value(raw, kind),
+        "required": required,
+        "default": value,
         "options": options,
     }
 

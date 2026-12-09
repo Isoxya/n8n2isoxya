@@ -98,7 +98,7 @@ def _variable_type(kind):
 
 
 def build(integration, *, name=None, version="0.1.0", author="",
-          description=None, extension_id=None):
+          description=None, extension_id=None, operations=None):
     """Return ``(project_data, expected_filename)`` for one integration."""
     if not integration.get("normalized"):
         integration = parse(integration)
@@ -109,7 +109,8 @@ def build(integration, *, name=None, version="0.1.0", author="",
 
     records, actions = [], []
     taken = set()
-    for op in integration["operations"]:
+    selected = integration["operations"] if operations is None else operations
+    for op in selected:
         action_name = action_id(op["name"], taken)
         taken.add(action_name)
         params = op["parameters"]
