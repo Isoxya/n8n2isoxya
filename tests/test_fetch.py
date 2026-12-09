@@ -102,6 +102,19 @@ class FetchTest(unittest.TestCase):
         normalised = parse(data)
         self.assertEqual(len(normalised["operations"]), 2)
 
+    def test_partial_failure_is_not_fatal(self):
+        def broken_request(url, token=None):
+            if url.startswith("https://api.github.com/"):
+                return fake_request(url, token)
+            raise fetcher.FetchError("unavailable")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            with mock.patch.object(fetcher, "request", broken_request):
+                result = fetcher.main([
+                    "-o", str(out), "--limit", "1"])
+        self.assertEqual(result, 0)
+
     def test_skip_existing(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)

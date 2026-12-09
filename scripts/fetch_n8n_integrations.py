@@ -375,11 +375,12 @@ def main(argv=None):
         return 2
     print(f"wrote {len(written)} integrations to {directory}")
     if failed:
-        print(f"failed: {len(failed)}")
+        # n8n contains node formats this scanner cannot read. They are skipped;
+        # a partial catalog is still useful and must not fail the workflow.
+        print(f"skipped: {len(failed)}")
         for item in failed[:20]:
             print(" ", item)
-        return 1
-    return 0
+    return 0 if written else 1
 
 
 if __name__ == "__main__":
