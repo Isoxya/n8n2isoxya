@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "n8n2isoxya"
+version = "0.1.0"
+description = "Generate Isoxya extensions from n8n integration metadata"
+readme = "README.md"
+license = { file = "COPYING" }
+requires-python = ">=3.10"
+classifiers = [
+  "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
+  "Programming Language :: Python :: 3",
+]
+
+[project.scripts]
+n8n2isoxya = "n8n2isoxya.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
