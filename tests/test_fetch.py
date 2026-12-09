@@ -124,9 +124,9 @@ class FetchTest(unittest.TestCase):
                                       lambda *a: paths), \
                     mock.patch.object(fetcher, "request", mixed_request):
                 result = fetcher.main(["-o", str(out)])
-        self.assertEqual(result, 0)
-        self.assertTrue((out / "Good.json").is_file())
-        self.assertFalse((out / "Bad.json").exists())
+            self.assertEqual(result, 0)
+            self.assertTrue((out / "Good.json").is_file())
+            self.assertFalse((out / "Bad.json").exists())
 
     def test_skip_existing(self):
         with tempfile.TemporaryDirectory() as tmp:
