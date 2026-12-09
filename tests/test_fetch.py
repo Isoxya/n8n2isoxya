@@ -103,17 +103,30 @@ class FetchTest(unittest.TestCase):
         self.assertEqual(len(normalised["operations"]), 2)
 
     def test_partial_failure_is_not_fatal(self):
-        def broken_request(url, token=None):
+        paths = [
+            ("Good", "Good",
+             "packages/nodes-base/nodes/Good/Good.node.ts"),
+            ("Bad", "Bad",
+             "packages/nodes-base/nodes/Bad/Bad.node.ts"),
+        ]
+
+        def mixed_request(url, token=None):
             if url.startswith("https://api.github.com/"):
                 return fake_request(url, token)
+            if url.endswith("/Good.node.ts"):
+                return NODE.replace("Demo", "Good")
             raise fetcher.FetchError("unavailable")
 
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
-            with mock.patch.object(fetcher, "request", broken_request):
-                result = fetcher.main([
-                    "-o", str(out), "--limit", "1"])
+            with mock.patch.object(fetcher, "fetch_tree", lambda *a: TREE), \
+                    mock.patch.object(fetcher, "matching_paths",
+                                      lambda *a: paths), \
+                    mock.patch.object(fetcher, "request", mixed_request):
+                result = fetcher.main(["-o", str(out)])
         self.assertEqual(result, 0)
+        self.assertTrue((out / "Good.json").is_file())
+        self.assertFalse((out / "Bad.json").exists())
 
     def test_skip_existing(self):
         with tempfile.TemporaryDirectory() as tmp:
